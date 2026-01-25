@@ -1,0 +1,21 @@
+{
+  "queries": [
+    "What is the main topic of this document?",
+    "What are the key findings?",
+    "What data is presented in the tables?",
+    "What images or charts are included?",
+    "What methodology was used?",
+    "What are the conclusions?"
+  ],
+  "ground_truth_keywords": [
+    ["topic", "subject", "main", "document"],
+    ["findings", "results", "outcomes", "key"],
+    ["table", "data", "values", "columns", "rows"],
+    ["image", "chart", "figure", "diagram", "visual"],
+    ["methodology", "method", "approach", "procedure"],
+    ["conclusion", "summary", "final", "ending"]
+  ]
+}
+
+
+
