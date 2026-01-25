@@ -39,8 +39,9 @@ class Settings(BaseSettings):
         description="LLM provider: 'mock', 'huggingface', or 'openai'",
     )
     llm_model: str = Field(
-        default="mistralai/Mistral-7B-Instruct-v0.2",
-        description="LLM model name (varies by provider)",
+        default="distilgpt2",
+        description="LLM model name (varies by provider). "
+        "For Hugging Face free tier, recommended: distilgpt2, gpt2, or google/flan-t5-base",
     )
     hf_api_key: Optional[str] = Field(
         default=None,

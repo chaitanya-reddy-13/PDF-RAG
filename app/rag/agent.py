@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional
 from loguru import logger
 
 from app.rag.llm_interface import LLMProvider
+from app.rag.llm_providers import MockLLMProvider
 
 
 class Agent:
@@ -63,7 +64,7 @@ class Agent:
         system_prompt = self._build_system_prompt()
         user_prompt = self._build_user_prompt(query, retrieved_context)
 
-        # Generate response
+        # Generate response with fallback to mock LLM
         try:
             raw_response = self.llm_provider.generate(
                 system_prompt=system_prompt,
@@ -81,8 +82,40 @@ class Agent:
             return parsed_response
 
         except Exception as e:
-            logger.error(f"Error generating response: {str(e)}", exc_info=True)
-            raise
+            # If the main provider fails, fallback to mock LLM
+            if not isinstance(self.llm_provider, MockLLMProvider):
+                logger.warning(
+                    f"Primary LLM provider ({self.llm_provider.get_model_name()}) failed: {str(e)}. "
+                    f"Falling back to mock LLM for this request."
+                )
+                try:
+                    # Create a temporary mock provider for fallback
+                    mock_provider = MockLLMProvider(model="fallback-mock")
+                    raw_response = mock_provider.generate(
+                        system_prompt=system_prompt,
+                        user_prompt=user_prompt,
+                        temperature=self.temperature,
+                        max_tokens=self.max_tokens,
+                    )
+                    
+                    # Parse the mock response
+                    parsed_response = self._parse_response(raw_response, retrieved_context)
+                    
+                    logger.info("Fallback response generated successfully")
+                    return parsed_response
+                except Exception as fallback_error:
+                    logger.error(
+                        f"Fallback to mock LLM also failed: {str(fallback_error)}",
+                        exc_info=True,
+                    )
+                    raise RuntimeError(
+                        f"Both primary LLM and fallback failed. "
+                        f"Primary error: {str(e)}, Fallback error: {str(fallback_error)}"
+                    ) from fallback_error
+            else:
+                # Already using mock, just raise the error
+                logger.error(f"Error generating response: {str(e)}", exc_info=True)
+                raise
 
     def _build_system_prompt(self) -> str:
         """Build the system prompt defining the agent's role."""

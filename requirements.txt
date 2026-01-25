@@ -19,6 +19,7 @@ uvicorn[standard]>=0.32.0
 # LLM Support (optional)
 openai>=1.54.0
 tiktoken>=0.8.0
+huggingface_hub>=0.20.0
 
 # Utilities
 pydantic>=2.9.0
